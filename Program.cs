@@ -13,6 +13,8 @@ namespace LyxBot
     {
         static async Task Main()
         {
+			// Initiliaze the DB
+			LyxBot.Modules.DatabaseConnection.Initialize();
             // Load environment variables from .env file
             DotEnv.Load();
             // Get the token from environment variables

@@ -2,10 +2,19 @@
 
 namespace LyxBot.Modules
 {
+	
     public static class DatabaseConnection
     {
-        private const string ConnectionString = "Data Source=LyxBot.db";
+        private const string ConnectionString = "Data Source=data/LyxBot.db";
 
+        public static void Initialize()
+        {
+            Directory.CreateDirectory("data");
+            using SqliteConnection connection = new(ConnectionString);
+            connection.Open();
+            using SqliteCommand command = new("CREATE TABLE IF NOT EXISTS UserBalances (UserId TEXT PRIMARY KEY, Balance INTEGER DEFAULT 0)", connection);
+            command.ExecuteNonQuery();
+        }
         public static async Task UpdateUserBalance(string userId, int amount)
         {
             await using SqliteConnection connection = new(ConnectionString);
