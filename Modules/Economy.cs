@@ -10,7 +10,7 @@ namespace LyxBot.Modules
 {
     public class Economy
     {
-        private const string ConnectionString = "Data Source=LyxBot.db";
+        private const string ConnectionString = "Data Source=data/LyxBot.db";
 
         public class Coins
         {
