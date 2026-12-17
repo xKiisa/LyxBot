@@ -11,7 +11,7 @@ namespace LyxBot.Modules
         {
             [Command("kick")]
             [Description("Kicks a User")]
-            [RequirePermissions(DiscordPermissions.KickMembers)]
+            [RequirePermissions(DiscordPermission.KickMembers)]
             public static async Task KickAsync(CommandContext ctx, DiscordMember? member = null)
             {
                 if (member is null)
@@ -27,7 +27,7 @@ namespace LyxBot.Modules
         {
             [Command("ban")]
             [Description("Bans a User")]
-            [RequirePermissions(DiscordPermissions.BanMembers)]
+            [RequirePermissions(DiscordPermission.BanMembers)]
             public static async Task BanAsync(CommandContext ctx, DiscordMember? member = null)
             {
                 if (member is null)
@@ -43,7 +43,7 @@ namespace LyxBot.Modules
         {
             [Command("purge")]
             [Description("Removes a specified amount of messages")]
-            [RequirePermissions(DiscordPermissions.ManageMessages)]
+            [RequirePermissions(DiscordPermission.ManageMessages)]
             public static async Task PurgeAsync(CommandContext ctx, int amount = 0)
             {
                 if (amount == 0)
@@ -70,7 +70,7 @@ namespace LyxBot.Modules
         {
             [Command("timeout")]
             [Description("Timeout a user for a specified duration")]
-            [RequirePermissions(DiscordPermissions.Administrator)]
+            [RequirePermissions(DiscordPermission.Administrator)]
             public static async Task TimeoutAsync(CommandContext ctx, DiscordMember? member, int amount = 0)
             {
                 if (member is null)

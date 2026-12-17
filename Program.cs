@@ -30,36 +30,25 @@ namespace LyxBot
                 return;
             }
             // Create the Discord client
-            DiscordClientBuilder builder = DiscordClientBuilder.CreateDefault(token, DiscordIntents.AllUnprivileged | DiscordIntents.MessageContents | DiscordIntents.Guilds | DiscordIntents.GuildPresences);
-            builder.ConfigureEventHandlers
-            (
-                b => b.HandleGuildAvailable(async (s, e) =>
+            DiscordClientBuilder builder = DiscordClientBuilder.CreateDefault(token, DiscordIntents.AllUnprivileged | DiscordIntents.MessageContents | DiscordIntents.GuildPresences);
+
+            builder.ConfigureEventHandlers(b => b.HandleGuildAvailable(async (s, e) =>
+            {
+                await Console.Out.WriteLineAsync($"Guild available: {e.Guild.Name}");
+            }));
+
+            builder.UseCommands((serviceProvider, extension) =>
+            {
+                extension.AddCommands(typeof(Program).Assembly);
+                extension.AddProcessor(new TextCommandProcessor(new()
                 {
-                    var guildCount = s.Guilds.Count;
-                    e.Guild.GetAllMembersAsync();
-                    await Console.Out.WriteLineAsync($"Guilds joined: {guildCount}\n");
-                })
-            );
+                    PrefixResolver = new DefaultPrefixResolver(true, prefix).ResolvePrefixAsync
+                }));
+            }, new CommandsConfiguration { RegisterDefaultCommandProcessors = true });
+
+            builder.UseInteractivity(new InteractivityConfiguration { Timeout = TimeSpan.FromMinutes(1) });
+
             DiscordClient client = builder.Build();
-
-            // Set up Commands
-            CommandsExtension commandsExtension = client.UseCommands(new CommandsConfiguration()
-            {
-                RegisterDefaultCommandProcessors = true,
-            });
-            // Register commands
-            commandsExtension.AddCommands(typeof(Program).Assembly);
-
-            TextCommandProcessor textCommandProcessor = new(new()
-            {
-                PrefixResolver = new DefaultPrefixResolver(true, prefix).ResolvePrefixAsync
-            });
-            await commandsExtension.AddProcessorsAsync(textCommandProcessor);
-
-            client.UseInteractivity(new InteractivityConfiguration
-            {
-                Timeout = TimeSpan.FromMinutes(1)
-            });
 
             // Set Bot Status
             DiscordActivity status = new($"\"{prefix}\" | Lyxbot" , DiscordActivityType.ListeningTo);

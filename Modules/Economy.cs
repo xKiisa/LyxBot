@@ -2,9 +2,9 @@
 using DSharpPlus.Commands.ContextChecks;
 using DSharpPlus.Entities;
 using DSharpPlus.Interactivity;
-using DSharpPlus.Interactivity.Extensions;
 using Microsoft.Data.Sqlite;
 using System.ComponentModel;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LyxBot.Modules
 {
@@ -53,7 +53,7 @@ namespace LyxBot.Modules
                     pages.Add(page);
                 }
                 // Send paginated message
-                var interactivity = ctx.Client.GetInteractivity();
+                var interactivity = ctx.ServiceProvider.GetRequiredService<InteractivityExtension>();
                 await interactivity.SendPaginatedMessageAsync(ctx.Channel, ctx.User, pages);
             }
             private static async Task<Dictionary<string, int>> GetAllUserBalancesAsync()

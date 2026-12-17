@@ -4,7 +4,7 @@ using DSharpPlus.Commands;
 using DSharpPlus.Commands.ContextChecks;
 using DSharpPlus.Entities;
 using DSharpPlus.Interactivity;
-using DSharpPlus.Interactivity.Extensions;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LyxBot.Modules
 {
@@ -73,7 +73,7 @@ namespace LyxBot.Modules
                 var guildName        = guild.Name;
                 var guildCreated     = guild.CreationTimestamp;
                 var guildMemberCount = guild.MemberCount;
-                var guildOwner       = guild.Owner;
+                var guildOwner       = await guild.GetMemberAsync(guild.OwnerId);
 
                 DiscordEmbedBuilder embed = new();
                 {
@@ -205,7 +205,7 @@ namespace LyxBot.Modules
                     pages.Add(new Page { Embed = embed });
                 }
 
-                var interactivity = ctx.Client.GetInteractivity();
+                var interactivity = ctx.ServiceProvider.GetRequiredService<InteractivityExtension>();
                 await interactivity.SendPaginatedMessageAsync(ctx.Channel, ctx.User, pages);
             }
         }
