@@ -27,7 +27,7 @@ namespace LyxBot.Modules
         {
             [Command("ban")]
             [Description("Bans a User")]
-            [RequirePermissions(DiscordPermissions.KickMembers)]
+            [RequirePermissions(DiscordPermissions.BanMembers)]
             public static async Task BanAsync(CommandContext ctx, DiscordMember? member = null)
             {
                 if (member is null)

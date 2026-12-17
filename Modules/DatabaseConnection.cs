@@ -17,32 +17,31 @@ namespace LyxBot.Modules
             selectCommand.Parameters.AddWithValue("@UserId", userId);
             object? result = selectCommand.ExecuteScalar();
 
-            if (result == null)
-            {
-                // Add the user if it doesn't exist already in the DB
-                string insertQuery = "INSERT INTO UserBalances (UserId, Balance) VALUES (@UserId, @Balance)";
-                await using SqliteCommand insertCommand = new(insertQuery, connection);
-                insertCommand.Parameters.AddWithValue("@UserId", userId);
-                insertCommand.Parameters.AddWithValue("@Balance", amount);
-                await insertCommand.ExecuteNonQueryAsync();
-            }
-            else
-            {
-                // Update user balance if user already exists
-                int currentBalance = Convert.ToInt32(result);
-                int newBalance = currentBalance + amount;
+            int currentBalance = result == null ? 0 : Convert.ToInt32(result);
+            int newBalance = currentBalance + amount;
 
-                if (newBalance < 0 || currentBalance < amount)
-                {
-                    throw new InvalidOperationException("You don't have enough Lyx coins!");
-                }
-
-                string updateQuery = "UPDATE UserBalances SET Balance = @Balance WHERE UserId = @UserId";
-                await using SqliteCommand updateCommand = new(updateQuery, connection);
-                updateCommand.Parameters.AddWithValue("@Balance", newBalance);
-                updateCommand.Parameters.AddWithValue("@UserId", userId);
-                await updateCommand.ExecuteNonQueryAsync();
+            if (newBalance < 0)
+            {
+                throw new InvalidOperationException("You don't have enough Lyx coins!");
             }
+
+            string saveQuery = result == null
+                ? "INSERT INTO UserBalances (UserId, Balance) VALUES (@UserId, @Balance)"
+                : "UPDATE UserBalances SET Balance = @Balance WHERE UserId = @UserId";
+
+            await using SqliteCommand saveCommand = new(saveQuery, connection);
+            saveCommand.Parameters.AddWithValue("@UserId", userId);
+            saveCommand.Parameters.AddWithValue("@Balance", newBalance);
+            await saveCommand.ExecuteNonQueryAsync();
+        }
+        public static async Task<int> GetUserBalance(string userId)
+        {
+            await using SqliteConnection connection = new(ConnectionString);
+            connection.Open();
+
+            await using SqliteCommand command = new("SELECT Balance FROM UserBalances WHERE UserId = @UserId", connection);
+            command.Parameters.AddWithValue("@UserId", userId);
+            return Convert.ToInt32(await command.ExecuteScalarAsync()); // no row gives 0
         }
     }
 }

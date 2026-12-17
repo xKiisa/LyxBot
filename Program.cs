@@ -16,17 +16,17 @@ namespace LyxBot
             // Load environment variables from .env file
             DotEnv.Load();
             // Get the token from environment variables
-            var token = Environment.GetEnvironmentVariable("DISCORD_TOKEN");
-            var prefix = Environment.GetEnvironmentVariable("COMMAND_PREFIX");
-            // Check if token and command prefix is set in .env file
-            if (string.IsNullOrEmpty(token))
+            string? token = Environment.GetEnvironmentVariable("DISCORD_TOKEN");
+            string? prefix = Environment.GetEnvironmentVariable("COMMAND_PREFIX");
+            // Check if token and command prefix is set
+            if (string.IsNullOrWhiteSpace(token))
             {
-                Console.WriteLine("The DISCORD_TOKEN is not set, please add it in the .env file");
+                Console.WriteLine("The DISCORD_TOKEN is not set, please add it");
                 return;
             }
-            if (string.IsNullOrEmpty(prefix))
+            if (string.IsNullOrWhiteSpace(prefix))
             {
-                Console.WriteLine("The COMMAND_PREFIX is not set, please add it in the .env file");
+                Console.WriteLine("The COMMAND_PREFIX is not set, please add it");
                 return;
             }
             // Create the Discord client
@@ -37,7 +37,6 @@ namespace LyxBot
                 {
                     var guildCount = s.Guilds.Count;
                     e.Guild.GetAllMembersAsync();
-                    await Console.Out.WriteLineAsync($"\nBot token in use: {token}");
                     await Console.Out.WriteLineAsync($"Guilds joined: {guildCount}\n");
                 })
             );

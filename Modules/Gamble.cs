@@ -14,9 +14,9 @@ namespace LyxBot.Modules
             int result = random.Next(2);
             string coinFlip = result == 0 ? "Heads" : "Tails";
 
-            if (amount <= 0)
+            if (await DatabaseConnection.GetUserBalance(ctx.User.Id.ToString()) < amount)
             {
-                await ctx.RespondAsync("Please enter a positive amount of Lyx coins to gamble!");
+                await ctx.RespondAsync("You do not have enough Lyx coins!");
                 return;
             }
             try

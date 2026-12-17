@@ -106,7 +106,7 @@ namespace LyxBot.Modules
                     return;
                 }
                 // Add entered amount to members balance
-                await DatabaseConnection.UpdateUserBalance(ctx.User.Id.ToString(), amount);
+                await DatabaseConnection.UpdateUserBalance(member.Id.ToString(), amount);
                 if (amount != 1)
                 {
                     await ctx.RespondAsync($"Added {amount} Lyx coins to {member.Mention}");
